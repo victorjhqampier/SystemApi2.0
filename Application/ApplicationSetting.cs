@@ -4,6 +4,7 @@ using MongoInfrastructure;
 using Application.Usecases.LoggerCase;
 using Application.Ports;
 using Application.Usecases.ExampleCase;
+using Domain.Containers;
 
 /* ********************************************************************************************************          
 # * Copyright © 2025 Arify Labs - All rights reserved.   
@@ -24,14 +25,17 @@ namespace Application;
 public static class ApplicationSetting
 {
     public static void AddApplicationServices(this IServiceCollection services, IConfiguration configuration, bool isDevelopment)
-    {        
+    {
+        // Added Queue in Memory for Api Events
+        services.AddSingleton<ApiEventContainer>(provider => new ApiEventContainer());
+
         //MongoDB Database
         services.AddInfrastructureLogServices(configuration, isDevelopment);
         //services.AddInfrastructureAWSCognitoServices(configuration, isDevelopment);
         //services.AddInfrastructureCoreServices(configuration, isDevelopment);
 
         //Dependency inyection        
-        services.AddTransient<IErrorPort, ErrorUsecase>();
-        services.AddTransient<IExamplePort, ExampleUsecase>();     
+        services.AddTransient<IErrorPort, EventUsecase>();
+        services.AddTransient<IExamplePort, ExampleUsecase>();   
     }
 }

@@ -46,4 +46,9 @@ internal class TrackingCommandInfrastructure : IMicroserviceTrackingCommand
             _logger.LogError("Error saving microservice error with index key {IndexKey}", indexKey);
         }
     }
+
+    public Task SaveEventAsync(MicroserviceApiEventEntity microserviceEvent)
+    {
+        throw new NotImplementedException();
+    }
 }

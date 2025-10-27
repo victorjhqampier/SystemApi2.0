@@ -1,5 +1,4 @@
-﻿
-namespace Domain.Entities.Microservice;
+﻿namespace Domain.Entities.Microservice;
 
 public class MicroserviceErrorEntity
 {

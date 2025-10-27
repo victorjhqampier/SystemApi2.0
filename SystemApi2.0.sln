@@ -25,6 +25,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CoredbInfrastructure", "Cor
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SystemAPI", "SystemAPI\SystemAPI.csproj", "{641C6BC4-4F02-4888-816D-290AA78EE447}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SystemWorkerServices", "SystemWorkerServices\SystemWorkerServices.csproj", "{C4E79340-DE8C-4034-A0D5-992A52ECE561}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -55,6 +57,10 @@ Global
 		{641C6BC4-4F02-4888-816D-290AA78EE447}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{641C6BC4-4F02-4888-816D-290AA78EE447}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{641C6BC4-4F02-4888-816D-290AA78EE447}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C4E79340-DE8C-4034-A0D5-992A52ECE561}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C4E79340-DE8C-4034-A0D5-992A52ECE561}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C4E79340-DE8C-4034-A0D5-992A52ECE561}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C4E79340-DE8C-4034-A0D5-992A52ECE561}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -70,6 +76,7 @@ Global
 		{F1AE6AC6-EB89-44EC-81EC-2F4848AC8C5B} = {1F5B485B-BF68-4AEF-BB0A-2494D8D8EC00}
 		{0B9574E8-9EE2-4D1D-AB31-B8D64B9FBCAE} = {1F5B485B-BF68-4AEF-BB0A-2494D8D8EC00}
 		{641C6BC4-4F02-4888-816D-290AA78EE447} = {7F4D2D62-A45B-4016-B057-0E5E9CC7E7DD}
+		{C4E79340-DE8C-4034-A0D5-992A52ECE561} = {7F4D2D62-A45B-4016-B057-0E5E9CC7E7DD}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {97623132-A04F-4523-9D6C-0139C2DDFBFD}

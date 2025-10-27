@@ -7,10 +7,9 @@ namespace ApiUserManagement.Handlers.Authorizers;
 
 internal class ArixBasicAuthenticationHandler : AuthenticationHandler<AuthenticationSchemeOptions>
 {
-    public ArixBasicAuthenticationHandler(
-        IOptionsMonitor<AuthenticationSchemeOptions> options,
-        ILoggerFactory logger, UrlEncoder encoder, ISystemClock clock)
-        : base(options, logger, encoder, clock)
+#pragma warning disable CS0618 // Type or member is obsolete
+    public ArixBasicAuthenticationHandler(IOptionsMonitor<AuthenticationSchemeOptions> options, ILoggerFactory logger, UrlEncoder encoder, ISystemClock clock) : base(options, logger, encoder, clock) 
+        #pragma warning restore CS0618 // Type or member is obsolete
     {}
 
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()

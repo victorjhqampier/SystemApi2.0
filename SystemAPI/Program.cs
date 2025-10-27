@@ -1,5 +1,6 @@
 using Application;
 using ApiUserManagement.Handlers;
+using SystemWorkerServices;
 
 /* ********************************************************************************************************          
 # * Copyright © 2025 Arify Labs - All rights reserved.   
@@ -24,16 +25,22 @@ builder.Services.AddHealthChecks();
 
 builder.Services.AddApplicationServices(builder.Configuration, builder.Environment.IsDevelopment());
 //builder.Services.ConfigureJwtKeycloak(builder.Configuration, builder.Environment.IsDevelopment());
-//builder.Services.ConfigureJwtScopes(builder.Configuration, builder.Environment.IsDevelopment());
-builder.Services.ConfigureArixAuthentication(builder.Configuration);
+builder.Services.ConfigureJwtAuthentication(builder.Configuration, builder.Environment.IsDevelopment());
+builder.Services.ConfigureJwtScopes(builder.Configuration, builder.Environment.IsDevelopment());
+//builder.Services.ConfigureArixAuthentication(builder.Configuration);
+
+// ***** Added Queue Worker Services *****
+builder.Services.AddQueueWorkerServices();
 
 var app = builder.Build();
 app.Use(async (context, next) =>
 {
     var logger = app.Services.GetRequiredService<ILogger<Program>>();
     await next.Invoke();
-    logger.LogInformation ("{Method} {StatusCode} {Path}", context.Request.Method, context.Response.StatusCode, context.Request.Path);
+    if (context.Response.StatusCode != 200)
+        logger.LogWarning("{Method} {StatusCode} {Path}", context.Request.Method, context.Response.StatusCode, context.Request.Path);
 });
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

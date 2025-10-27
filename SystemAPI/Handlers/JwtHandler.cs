@@ -1,10 +1,14 @@
 ﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using System.Collections.Concurrent;
 
 namespace ApiUserManagement.Handlers;
 
 public static class JwtHandler
 {
+    // Al ser estatico se vuelve un singleton en toda la aplicacion
+    private static readonly ConcurrentDictionary<string, JsonWebKeySet> _jwksCache = new();
+
     public static void ConfigureJwtAuthentication(this IServiceCollection services, IConfiguration configuration, bool isDevelopment)
     {
         //https://cognito-idp.us-east-1.amazonaws.com/us-east-1_RyxEjxH9S
@@ -28,13 +32,18 @@ public static class JwtHandler
                 ValidAudience = validAudience,
                 IssuerSigningKeyResolver = (token, securityToken, kid, validationParameters) =>
                 {
-                    using var httpClient = new HttpClient();
-                    return Task.Run(async () =>
+                    if (_jwksCache.TryGetValue(options.Authority, out var cachedJwks))
                     {
-                        var discoveryResponse = await httpClient.GetStringAsync($"{options.Authority}/.well-known/jwks.json");
-                        var jwks = new JsonWebKeySet(discoveryResponse);
-                        return jwks.Keys;
-                    }).Result;
+                        return cachedJwks.Keys;
+                    }
+
+                    using var httpClient = new HttpClient();
+                    var jwksJson = httpClient.GetStringAsync($"{options.Authority}/.well-known/jwks.json").Result;
+                    var newJwks = new JsonWebKeySet(jwksJson);
+
+                    _jwksCache[options.Authority] = newJwks;
+
+                    return newJwks.Keys;
                 }
             };
         });
@@ -45,20 +54,28 @@ public static class JwtHandler
         services.AddAuthorization(options =>
         {
             options.AddPolicy("ReadScope", policy =>
-            {
-                policy.RequireClaim("scope", isDevelopment ? configuration["Jwt:ReadScope"].ToString() : Environment.GetEnvironmentVariable("JWT_READ_SCOPE"));
-            });
+                policy.RequireAssertion(context => HasRequiredScope(context, 
+                    isDevelopment ? configuration["Jwt:ReadScope"].ToString() : Environment.GetEnvironmentVariable("JWT_READ_SCOPE"))));
 
             options.AddPolicy("UpdateScope", policy =>
-            {
-                policy.RequireClaim("scope", isDevelopment ? configuration["Jwt:UpdateScope"].ToString() : Environment.GetEnvironmentVariable("JWT_UPDATE_SCOPE"));
-            });
+                policy.RequireAssertion(context => HasRequiredScope(context, 
+                    isDevelopment ? configuration["Jwt:UpdateScope"].ToString() : Environment.GetEnvironmentVariable("JWT_UPDATE_SCOPE"))));
 
             options.AddPolicy("WriteScope", policy =>
-            {
-                policy.RequireClaim("scope", isDevelopment ? configuration["Jwt:WriteScope"].ToString() : Environment.GetEnvironmentVariable("JWT_WRITE_SCOPE"));
-            });
+                policy.RequireAssertion(context => HasRequiredScope(context, 
+                    isDevelopment ? configuration["Jwt:WriteScope"].ToString() : Environment.GetEnvironmentVariable("JWT_WRITE_SCOPE"))));
         });
+    }
+
+    private static bool HasRequiredScope(Microsoft.AspNetCore.Authorization.AuthorizationHandlerContext context, string requiredScope)
+    {
+        var scopeClaim = context.User.FindFirst("scope")?.Value;
+        if (string.IsNullOrEmpty(scopeClaim))
+            return false;
+
+        var scopes = scopeClaim.Split(new char[] { ' ', ',' }, StringSplitOptions.RemoveEmptyEntries).Select(s => s.Trim()).Where(s => !string.IsNullOrEmpty(s)).ToArray();
+        
+        return scopes.Contains(requiredScope, StringComparer.OrdinalIgnoreCase);
     }
 
     public static void ConfigureJwtKeycloak(this IServiceCollection services, IConfiguration configuration, bool isDevelopment)
